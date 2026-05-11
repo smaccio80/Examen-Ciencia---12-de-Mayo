@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciencias - Mapa Mental</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5f0e8;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 28px 20px 0;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 10px 24px;
+    border-radius: 30px;
+    border: 2px solid transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.niveles { background: #e8eaf6; color: #5c6bc0; border-color: #9fa8da; }
+  .tab-btn.niveles.active, .tab-btn.niveles:hover { background: #5c6bc0; color: white; }
+
+  .tab-btn.seres { background: #e8f5e9; color: #388e3c; border-color: #a5d6a7; }
+  .tab-btn.seres.active, .tab-btn.seres:hover { background: #388e3c; color: white; }
+
+  .tab-btn.examen { background: #fff3e0; color: #e65100; border-color: #ffcc80; }
+  .tab-btn.examen.active, .tab-btn.examen:hover { background: #e65100; color: white; }
+
+  .tab-btn.evaluacion { background: #fce4ec; color: #c2185b; border-color: #f48fb1; }
+  .tab-btn.evaluacion.active, .tab-btn.evaluacion:hover { background: #c2185b; color: white; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SHARED */
+  .page-title {
+    text-align: center;
+    padding: 30px 20px 6px;
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    color: #2d3748;
+    letter-spacing: 1px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #a0aec0;
+    font-size: 0.78rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  /* ===================== NIVELES PAGE ===================== */
+  .map-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 20px 60px;
+  }
+
+  .central {
+    background: linear-gradient(135deg, #fff8e1, #ffe082);
+    color: #4a3800;
+    border-radius: 50%;
+    width: 150px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(255,193,7,0.3);
+    position: relative;
+    z-index: 10;
+    border: 3px solid #ffd54f;
+  }
+
+  .connector-line {
+    width: 2px;
+    height: 24px;
+    background: #ccc;
+  }
+
+  .category-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .category-header {
+    border-radius: 30px;
+    padding: 7px 24px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 8px 0;
+  }
+
+  .levels-grid {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    padding: 0 10px;
+    margin-bottom: 6px;
+  }
+
+  .level-card {
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeIn 0.5s ease forwards;
+    opacity: 0;
+  }
+  .level-card:hover { transform: translateY(-2px); }
+
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .level-number { font-size: 0.58rem; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 3px; }
+  .level-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 4px; }
+  .level-desc { font-size: 0.73rem; line-height: 1.5; }
+  .level-example { font-size: 0.65rem; margin-top: 5px; font-style: italic; opacity: 0.7; }
+
+  .arrow-down { font-size: 1rem; color: #ccc; margin: 4px 0; }
+
+  /* NO VIVO */
+  .cat-novivo .category-header { background: #e8eaf6; color: #5c6bc0; border: 1px solid #c5cae9; }
+  .novivo { background: #f3f4fc; border: 1px solid #c5cae9; color: #3c4a8a; }
+  .novivo .level-number { color: #7986cb; }
+  .novivo .level-name { color: #5c6bc0; }
+
+  /* CELULAR */
+  .cat-celular .category-header { background: #e0f2f1; color: #00796b; border: 1px solid #b2dfdb; }
+  .celular { background: #f0faf9; border: 1px solid #b2dfdb; color: #2e6b5e; }
+  .celular .level-number { color: #26a69a; }
+  .celular .level-name { color: #00796b; }
+
+  /* ORGANISMO */
+  .cat-organismo .category-header { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+  .organismo { background: #fffaf3; border: 1px solid #ffcc80; color: #7a3500; }
+  .organismo .level-number { color: #fb8c00; }
+  .organismo .level-name { color: #e65100; }
+
+  /* ECOLOGICO */
+  .cat-ecologico .category-header { background: #f3e5f5; color: #7b1fa2; border: 1px solid #ce93d8; }
+  .ecologico { background: #faf4fc; border: 1px solid #ce93d8; color: #4a1260; }
+  .ecologico .level-number { color: #ab47bc; }
+  .ecologico .level-name { color: #7b1fa2; }
+
+  /* ===================== EXAMEN PAGE ===================== */
+  .exam-container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 10px 20px 60px;
+  }
+
+  .exam-intro {
+    background: #fff8f0;
+    border: 1px solid #ffcc80;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 0.82rem;
+    color: #7a4000;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .exam-question-block {
+    background: white;
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border-left: 4px solid #ffcc80;
+    animation: fadeIn 0.4s ease forwards;
+    opacity: 0;
+  }
+  .exam-question-block:nth-child(2) { animation-delay: 0.05s; border-left-color: #90caf9; }
+  .exam-question-block:nth-child(3) { animation-delay: 0.1s;  border-left-color: #a5d6a7; }
+  .exam-question-block:nth-child(4) { animation-delay: 0.15s; border-left-color: #ce93d8; }
+  .exam-question-block:nth-child(5) { animation-delay: 0.2s;  border-left-color: #ef9a9a; }
+
+  .exam-q-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .exam-q-num {
+    background: #fff3e0;
+    color: #e65100;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .exam-question-block:nth-child(2) .exam-q-num { background: #e3f2fd; color: #1565c0; }
+  .exam-question-block:nth-child(3) .exam-q-num { background: #e8f5e9; color: #2e7d32; }
+  .exam-question-block:nth-child(4) .exam-q-num { background: #f3e5f5; color: #7b1fa2; }
+  .exam-question-block:nth-child(5) .exam-q-num { background: #ffebee; color: #c62828; }
+
+  .exam-q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: #2d3748;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .exam-textarea {
+    width: 100%;
+    min-height: 110px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: #2d3748;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fafafa;
+    line-height: 1.6;
+  }
+  .exam-textarea:focus { border-color: #90caf9; background: white; }
+
+  .subpoint-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4a5568;
+    margin: 12px 0 4px;
+    padding: 4px 10px;
+    background: #f7fafc;
+    border-radius: 6px;
+    border-left: 3px solid #cbd5e0;
+    display: inline-block;
+  }
+
+  .exam-textarea {
+    min-height: 70px !important;
+  }
+
+  .exam-check-btn {
+    margin-top: 10px;
+    padding: 9px 22px;
+    border: none;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #e65100;
+    color: white;
+  }
+  .exam-question-block:nth-child(2) .exam-check-btn { background: #1565c0; }
+  .exam-question-block:nth-child(3) .exam-check-btn { background: #2e7d32; }
+  .exam-question-block:nth-child(4) .exam-check-btn { background: #7b1fa2; }
+  .exam-question-block:nth-child(5) .exam-check-btn { background: #c62828; }
+  .exam-check-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .exam-feedback {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    display: none;
+    background: #f0f7ff;
+    border-left: 4px solid #90caf9;
+    color: #1a3a5c;
+  }
+  .exam-feedback.visible { display: block; animation: fadeIn 0.3s ease; }
+  .exam-feedback .fb-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 6px;
+    color: #1565c0;
+  }
+  .exam-feedback ul { padding-left: 18px; margin-top: 4px; }
+  .exam-feedback li { margin-bottom: 4px; }
+  .exam-feedback strong { color: #0d47a1; }
+
+  /* ===================== SERES VIVOS PAGE ===================== */
+  .sv-container {
+    padding: 10px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sv-central {
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    color: #1b5e20;
+    border-radius: 50%;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.4;
+    padding: 20px;
+    border: 3px solid #a5d6a7;
+    box-shadow: 0 4px 20px rgba(76,175,80,0.2);
+    margin-bottom: 4px;
+  }
+
+  .sv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    width: 100%;
+    max-width: 960px;
+    padding: 10px;
+  }
+
+  .sv-card {
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeIn 0.5s ease forwards;
+    opacity: 0;
+  }
+  .sv-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+
+  .sv-icon { font-size: 1.5rem; margin-bottom: 8px; }
+  .sv-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .sv-desc { font-size: 0.74rem; line-height: 1.6; }
+  .sv-key { font-size: 0.68rem; margin-top: 8px; font-weight: 500; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+
+  /* Card colors */
+  .sv-c1 { background: #fff8e1; border: 1px solid #ffe082; color: #5d4200; }
+  .sv-c1 .sv-name { color: #f57f17; }
+  .sv-c1 .sv-key { background: #fff3cd; color: #f57f17; }
+
+  .sv-c2 { background: #fce4ec; border: 1px solid #f48fb1; color: #6a0030; }
+  .sv-c2 .sv-name { color: #c2185b; }
+  .sv-c2 .sv-key { background: #fce4ec; color: #c2185b; }
+
+  .sv-c3 { background: #e3f2fd; border: 1px solid #90caf9; color: #0d2d52; }
+  .sv-c3 .sv-name { color: #1565c0; }
+  .sv-c3 .sv-key { background: #e3f2fd; color: #1565c0; }
+
+  .sv-c4 { background: #f3e5f5; border: 1px solid #ce93d8; color: #3e0054; }
+  .sv-c4 .sv-name { color: #7b1fa2; }
+  .sv-c4 .sv-key { background: #f3e5f5; color: #7b1fa2; }
+
+  .sv-c5 { background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b4025; }
+  .sv-c5 .sv-name { color: #2e7d32; }
+  .sv-c5 .sv-key { background: #e8f5e9; color: #2e7d32; }
+
+  .sv-c6 { background: #fff3e0; border: 1px solid #ffcc80; color: #5d2e00; }
+  .sv-c6 .sv-name { color: #e65100; }
+  .sv-c6 .sv-key { background: #fff3e0; color: #e65100; }
+
+  .sv-c7 { background: #e0f2f1; border: 1px solid #80cbc4; color: #00332e; }
+  .sv-c7 .sv-name { color: #00695c; }
+  .sv-c7 .sv-key { background: #e0f2f1; color: #00695c; }
+
+  .sv-c8 { background: #fbe9e7; border: 1px solid #ffab91; color: #5d1a00; }
+  .sv-c8 .sv-name { color: #bf360c; }
+  .sv-c8 .sv-key { background: #fbe9e7; color: #bf360c; }
+
+  /* delays */
+  .sv-card:nth-child(1) { animation-delay: 0.05s; }
+  .sv-card:nth-child(2) { animation-delay: 0.1s; }
+  .sv-card:nth-child(3) { animation-delay: 0.15s; }
+  .sv-card:nth-child(4) { animation-delay: 0.2s; }
+  .sv-card:nth-child(5) { animation-delay: 0.25s; }
+  .sv-card:nth-child(6) { animation-delay: 0.3s; }
+  .sv-card:nth-child(7) { animation-delay: 0.35s; }
+  .sv-card:nth-child(8) { animation-delay: 0.4s; }
+
+  .level-card:nth-child(1) { animation-delay: 0.05s; }
+  .level-card:nth-child(2) { animation-delay: 0.1s; }
+  .level-card:nth-child(3) { animation-delay: 0.15s; }
+  .level-card:nth-child(4) { animation-delay: 0.2s; }
+  .level-card:nth-child(5) { animation-delay: 0.25s; }
+  .level-card:nth-child(6) { animation-delay: 0.3s; }
+
+  .tab-btn.rasexual { background: #e8eaf6; color: #3949ab; border-color: #9fa8da; }
+  .tab-btn.rasexual.active, .tab-btn.rasexual:hover { background: #3949ab; color: white; }
+  .tab-btn.rsexual { background: #fbe9e7; color: #bf360c; border-color: #ffab91; }
+  .tab-btn.rsexual.active, .tab-btn.rsexual:hover { background: #bf360c; color: white; }
+  .tab-btn.materia { background: #e0f7fa; color: #00695c; border-color: #80deea; }
+  .tab-btn.materia.active, .tab-btn.materia:hover { background: #00695c; color: white; }
+
+  .mm-central {
+    margin: 0 auto 4px;
+    border-radius: 50%;
+    width: 160px; height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.88rem; font-weight: 700; line-height: 1.4;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+  .mm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px; padding: 10px; width: 100%; max-width: 960px;
+  }
+  .mm-card {
+    border-radius: 14px; padding: 16px 18px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: fadeIn 0.4s ease forwards; opacity: 0;
+  }
+  .mm-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+  .mm-card:nth-child(1){animation-delay:.05s}
+  .mm-card:nth-child(2){animation-delay:.1s}
+  .mm-card:nth-child(3){animation-delay:.15s}
+  .mm-card:nth-child(4){animation-delay:.2s}
+  .mm-card:nth-child(5){animation-delay:.25s}
+  .mm-card:nth-child(6){animation-delay:.3s}
+  .mm-icon { font-size: 1.4rem; margin-bottom: 8px; }
+  .mm-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+  .mm-desc { font-size: 0.74rem; line-height: 1.6; }
+  .mm-example { font-size: 0.68rem; margin-top: 8px; font-style: italic; opacity: 0.7; }
+  .mm-key { font-size: 0.68rem; margin-top: 8px; font-weight: 600; padding: 3px 10px; border-radius: 20px; display: inline-block; }
+  .mm-wrap { display: flex; flex-direction: column; align-items: center; padding: 10px 20px 60px; }
+  .mm-conn { width: 2px; height: 24px; background: #ccc; }
+  .mm-section { width: 100%; max-width: 960px; }
+  .mm-section-label {
+    display: inline-block; border-radius: 30px; padding: 6px 22px;
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+    margin: 10px 0 8px;
+  }
+  .mm-arrow { font-size: 1rem; color: #ccc; margin: 4px 0; text-align:center; width:100%; }
+
+  .yt-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #ff0000; color: white;
+    border-radius: 8px; padding: 10px 18px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600;
+    text-decoration: none; margin-top: 16px;
+    transition: opacity 0.2s;
+  }
+  .yt-btn:hover { opacity: 0.85; }
+  .yt-section {
+    max-width: 960px; margin: 0 auto;
+    padding: 0 20px 10px;
+    display: flex; flex-wrap: wrap; gap: 10px;
+  }
+  .yt-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: #718096;
+    margin: 0 20px; padding-top: 16px;
+    max-width: 960px;
+  }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab-btn niveles active" onclick="showPage('niveles')">⚛ Niveles de Organización</button>
+  <button class="tab-btn seres" onclick="showPage('seres')">🌿 Características de los Seres Vivos</button>
+  <button class="tab-btn examen" onclick="showPage('examen')">📝 Prueba Piloto</button>
+  <button class="tab-btn evaluacion" onclick="showPage('evaluacion')">📋 Examen</button>
+  <button class="tab-btn rasexual" onclick="showPage('rasexual')">🌱 Rep. Asexual</button>
+  <button class="tab-btn rsexual" onclick="showPage('rsexual')">❤️ Rep. Sexual</button>
+  <button class="tab-btn materia" onclick="showPage('materia')">⚡ Materia y Energía</button>
+</div>
+
+<!-- ===== PAGE 1: NIVELES ===== -->
+<div class="page active" id="page-niveles">
+  <div class="yt-label">📺 Material de estudio</div>
+  <div class="yt-section">
+    <a class="yt-btn" href="https://www.youtube.com/watch?v=mHpqQ7mZSvY" target="_blank">▶ Niveles de Organización</a>
+  </div>
+  <h1 class="page-title">Niveles de Organización</h1>
+  <p class="subtitle">De lo más simple a lo más complejo</p>
+
+  <div class="map-container">
+    <div class="central">Niveles de<br>Organización<br>de la Materia</div>
+    <div class="connector-line"></div>
+
+    <div class="category-section cat-novivo">
+      <div class="category-header">⚛ Nivel No Vivo</div>
+      <div class="levels-grid" style="grid-template-columns: repeat(3,1fr);">
+        <div class="level-card novivo">
+          <div class="level-number">Nivel 1</div>
+          <div class="level-name">Subatómico</div>
+          <div class="level-desc">Partículas que forman los átomos</div>
+          <div class="level-example">Ej: protones, neutrones, electrones</div>
+        </div>
+        <div class="level-card novivo">
+          <div class="level-number">Nivel 2</div>
+          <div class="level-name">Atómico</div>
+          <div class="level-desc">Unidad más pequeña que conserva propiedades de la materia</div>
+          <div class="level-example">Ej: calcio (Ca)</div>
+        </div>
+        <div class="level-card novivo">
+          <div class="level-number">Nivel 3</div>
+          <div class="level-name">Molecular</div>
+          <div class="level-desc">Átomos enlazados formando moléculas</div>
+          <div class="level-example">Ej: agua (H₂O)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down">▼</div>
+
+    <div class="category-section cat-celular">
+      <div class="category-header">🔬 Nivel Celular y Tisular</div>
+      <div class="levels-grid" style="grid-template-columns: repeat(2,1fr);">
+        <div class="level-card celular">
+          <div class="level-number">Nivel 4</div>
+          <div class="level-name">Celular</div>
+          <div class="level-desc">Unidades mínimas con vida propia</div>
+          <div class="level-example">Ej: célula muscular, célula epitelial</div>
+        </div>
+        <div class="level-card celular">
+          <div class="level-number">Nivel 5</div>
+          <div class="level-name">Tejido</div>
+          <div class="level-desc">Células especializadas que trabajan juntas</div>
+          <div class="level-example">Ej: tejido muscular, tejido epitelial</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down">▼</div>
+
+    <div class="category-section cat-organismo">
+      <div class="category-header">🫀 Nivel de Organismo</div>
+      <div class="levels-grid" style="grid-template-columns: repeat(2,1fr);">
+        <div class="level-card organismo">
+          <div class="level-number">Nivel 6</div>
+          <div class="level-name">Órgano</div>
+          <div class="level-desc">Distintos tejidos unidos para cumplir una función</div>
+          <div class="level-example">Ej: corazón</div>
+        </div>
+        <div class="level-card organismo">
+          <div class="level-number">Nivel 7</div>
+          <div class="level-name">Sistema</div>
+          <div class="level-desc">Órganos similares del mismo tipo de tejido</div>
+          <div class="level-example">Ej: sistema muscular</div>
+        </div>
+        <div class="level-card organismo">
+          <div class="level-number">Nivel 8</div>
+          <div class="level-name">Aparato</div>
+          <div class="level-desc">Órganos distintos que trabajan juntos en funciones complejas</div>
+          <div class="level-example">Ej: aparato locomotor</div>
+        </div>
+        <div class="level-card organismo">
+          <div class="level-number">Nivel 9</div>
+          <div class="level-name">Organismo</div>
+          <div class="level-desc">El ser vivo completo: pluricelular o unicelular</div>
+          <div class="level-example">Ej: un perro, una bacteria</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow-down">▼</div>
+
+    <div class="category-section cat-ecologico">
+      <div class="category-header">🌍 Nivel Ecológico</div>
+      <div class="levels-grid" style="grid-template-columns: repeat(3,1fr);">
+        <div class="level-card ecologico">
+          <div class="level-number">Nivel 10</div>
+          <div class="level-name">Población</div>
+          <div class="level-desc">Organismos de la misma especie que conviven y se reproducen</div>
+          <div class="level-example">Ej: manada de lobos en la Patagonia · banco de sardinas en el Mar Argentino</div>
+        </div>
+        <div class="level-card ecologico">
+          <div class="level-number">Nivel 11</div>
+          <div class="level-name">Comunidad</div>
+          <div class="level-desc">Distintas poblaciones que comparten un lugar</div>
+          <div class="level-example">Ej: bosque con árboles, pájaros, hongos e insectos · arrecife de coral con peces, algas y crustáceos</div>
+        </div>
+        <div class="level-card ecologico">
+          <div class="level-number">Nivel 12</div>
+          <div class="level-name">Ecosistema</div>
+          <div class="level-desc">Seres vivos + ambiente físico interactuando</div>
+          <div class="level-example">Ej: lago con sus organismos y el agua que los rodea · selva amazónica con su clima, suelo y seres vivos</div>
+        </div>
+        <div class="level-card ecologico">
+          <div class="level-number">Nivel 13</div>
+          <div class="level-name">Paisaje</div>
+          <div class="level-desc">Diversos ecosistemas en una zona geográfica determinada</div>
+          <div class="level-example">Ej: Valle de la Luna (desierto + quebradas + montañas) · Delta del Paraná (ríos + islas + humedales)</div>
+        </div>
+        <div class="level-card ecologico">
+          <div class="level-number">Nivel 14</div>
+          <div class="level-name">Región</div>
+          <div class="level-desc">Agrupación de paisajes en una zona más amplia</div>
+          <div class="level-example">Ej: Patagonia argentina (estepas + glaciares + costas) · Mesopotamia (selvas + esteros + ríos)</div>
+        </div>
+        <div class="level-card ecologico">
+          <div class="level-number">Nivel 15</div>
+          <div class="level-name">Bioma</div>
+          <div class="level-desc">Grandes ecosistemas bajo un mismo tipo de clima</div>
+          <div class="level-example">Ej: Selva tropical (clima cálido y húmedo) · Tundra (clima polar, sin árboles)</div>
+        </div>
+      </div>
+      <div class="levels-grid" style="grid-template-columns: 1fr; max-width: 280px;">
+        <div class="level-card ecologico" style="text-align:center; background:#ede7f6; border-color:#b39ddb;">
+          <div class="level-number">Nivel 16</div>
+          <div class="level-name" style="font-size:1.1rem;">🌐 Biosfera</div>
+          <div class="level-desc">Todos los seres vivos, inertes y el medio físico + todas sus relaciones</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 2: SERES VIVOS ===== -->
+<div class="page" id="page-seres">
+  <h1 class="page-title">Características de los Seres Vivos</h1>
+  <p class="subtitle">Todos los seres vivos tienen estas características en común</p>
+
+  <div class="sv-container">
+    <div class="sv-central">Seres<br>Vivos</div>
+    <div class="connector-line" style="background:#a5d6a7;"></div>
+
+    <div class="sv-grid">
+
+      <div class="sv-card sv-c1">
+        <div class="sv-icon">🔬</div>
+        <div class="sv-name">Constituidos por células</div>
+        <div class="sv-desc">Las células son las unidades más pequeñas con vida propia. Pueden ser <strong>pluricelulares</strong> (plantas, animales) o <strong>unicelulares</strong> (bacterias).</div>
+        <div class="sv-key">Uni / Pluricelular</div>
+      </div>
+
+      <div class="sv-card sv-c2">
+        <div class="sv-icon">⚗️</div>
+        <div class="sv-name">Mismas sustancias químicas</div>
+        <div class="sv-desc">Formados por sustancias <strong>inorgánicas</strong> (H₂O, minerales) y <strong>orgánicas</strong> (proteínas, lípidos, carbohidratos, vitaminas), en distintas proporciones.</div>
+        <div class="sv-key">Inorgánicas + Orgánicas</div>
+      </div>
+
+      <div class="sv-card sv-c3">
+        <div class="sv-icon">🍃</div>
+        <div class="sv-name">Obtienen materia y energía</div>
+        <div class="sv-desc"><strong>Heterótrofos:</strong> se alimentan de sustancias orgánicas de otros seres vivos (animales, hongos). <strong>Autótrofos:</strong> fabrican su propio alimento desde sustancias inorgánicas (plantas → fotosíntesis / quimiosíntesis).</div>
+        <div class="sv-key">Heterótrofo / Autótrofo</div>
+      </div>
+
+      <div class="sv-card sv-c4">
+        <div class="sv-icon">⚡</div>
+        <div class="sv-name">Responden a estímulos</div>
+        <div class="sv-desc">Perciben señales <strong>internas</strong> o <strong>externas</strong> y elaboran respuestas. Esta capacidad se llama <strong>irritabilidad</strong>.</div>
+        <div class="sv-key">Irritabilidad</div>
+      </div>
+
+      <div class="sv-card sv-c5">
+        <div class="sv-icon">⚖️</div>
+        <div class="sv-name">Mantienen condiciones internas estables</div>
+        <div class="sv-desc">Regulan su equilibrio interno mediante mecanismos dinámicos. Este proceso se denomina <strong>homeostasis</strong>.</div>
+        <div class="sv-key">Homeostasis</div>
+      </div>
+
+      <div class="sv-card sv-c6">
+        <div class="sv-icon">📈</div>
+        <div class="sv-name">Crecen y se desarrollan</div>
+        <div class="sv-desc">En pluricelulares: aumenta la <strong>cantidad de células</strong>. En unicelulares: aumenta el <strong>tamaño celular</strong>. El desarrollo abarca todos los cambios del ciclo de vida.</div>
+        <div class="sv-key">Crecimiento + Desarrollo</div>
+      </div>
+
+      <div class="sv-card sv-c7">
+        <div class="sv-icon">👶</div>
+        <div class="sv-name">Capacidad de reproducción</div>
+        <div class="sv-desc"><strong>Sexual:</strong> intervienen gametos (óvulos y espermatozoides) que se fusionan intercambiando material hereditario → descendencia similar. <strong>Asexual:</strong> un único progenitor → descendencia idéntica.</div>
+        <div class="sv-key">Sexual / Asexual</div>
+      </div>
+
+      <div class="sv-card sv-c8">
+        <div class="sv-icon">🌱</div>
+        <div class="sv-name">Adaptaciones y evolución</div>
+        <div class="sv-desc">Poseen características que les permiten sobrevivir en su medio, resultado de un <strong>largo proceso evolutivo</strong>. Los organismos con características ventajosas sobreviven más y las <strong>transmiten a sus hijos</strong>.</div>
+        <div class="sv-key">Adaptación → Herencia</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 3: PRUEBA PILOTO ===== -->
+<div class="page" id="page-examen">
+  <h1 class="page-title">📝 Prueba Piloto</h1>
+  <p class="subtitle">Respondé cada subpunto y corregí con el botón</p>
+
+  <div class="exam-container">
+    <div class="exam-intro">
+      ✏️ Escribí tu respuesta debajo de cada inciso y luego hacé clic en <strong>Corregir</strong> para ver la respuesta modelo.
+    </div>
+
+    <!-- PREGUNTA 1 -->
+    <div class="exam-question-block">
+      <div class="exam-q-header"><span class="exam-q-num">Pregunta 1</span></div>
+      <div class="exam-q-text">Definí y ejemplificá los siguientes niveles de organización de la materia:</div>
+      <div class="subpoint-label">A) Nivel tejidos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">B) Nivel comunidad</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">C) Nivel población</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">D) Nivel órganos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">E) Nivel ecosistema</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">F) Nivel átomos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" onclick="showFeedback(this, 'fb1')">✓ Corregir</button>
+      <div class="exam-feedback" id="fb1">
+        <div class="fb-title">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Nivel tejidos:</strong> Conjunto de células especializadas del mismo tipo que trabajan juntas para cumplir una función. <em>Ej: tejido muscular, tejido epitelial.</em></li>
+          <li><strong>B) Nivel comunidad:</strong> Conjunto de distintas poblaciones que comparten un mismo lugar. Incluye las distintas especies que conviven. <em>Ej: todas las plantas, animales y hongos de un bosque.</em></li>
+          <li><strong>C) Nivel población:</strong> Organismos de la misma especie que comparten características, pueden reproducirse entre sí y conviven en un mismo lugar. <em>Ej: un grupo de leones en la sabana.</em></li>
+          <li><strong>D) Nivel órganos:</strong> Distintos tejidos que se unen para cumplir una función específica. <em>Ej: el corazón, el estómago.</em></li>
+          <li><strong>E) Nivel ecosistema:</strong> Resultado de la interacción de los seres vivos con el ambiente físico en que viven, cómo se influyen y se adaptan para sobrevivir. <em>Ej: un lago, una selva.</em></li>
+          <li><strong>F) Nivel átomos:</strong> Unidad más pequeña de la materia que conserva sus propiedades. <em>Ej: calcio (Ca), oxígeno (O).</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 2 -->
+    <div class="exam-question-block">
+      <div class="exam-q-header"><span class="exam-q-num">Pregunta 2</span></div>
+      <div class="exam-q-text">Explicá brevemente cada tipo de nutrición:</div>
+      <div class="subpoint-label">A) Nutrición heterótrofa</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">B) Holotrófilos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">C) Saprófitos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">D) Autótrofos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">E) Parásitos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" onclick="showFeedback(this, 'fb2')">✓ Corregir</button>
+      <div class="exam-feedback" id="fb2">
+        <div class="fb-title">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Nutrición heterótrofa:</strong> Los organismos heterótrofos obtienen materia y energía alimentándose de sustancias orgánicas producidas por otros seres vivos. No pueden fabricar su propio alimento. <em>Ej: animales, hongos.</em></li>
+          <li><strong>B) Holotrófilos:</strong> Son heterótrofos que ingieren alimento sólido y lo digieren internamente. <em>Ej: la mayoría de los animales.</em></li>
+          <li><strong>C) Saprófitos:</strong> Organismos que se alimentan de materia orgánica muerta o en descomposición, absorbiéndola directamente. Rol clave en el reciclado de nutrientes. <em>Ej: hongos, algunas bacterias.</em></li>
+          <li><strong>D) Autótrofos:</strong> Fabrican su propio alimento a partir de sustancias inorgánicas (agua, minerales, CO₂) usando energía lumínica (fotosíntesis) o química (quimiosíntesis). <em>Ej: plantas, algas.</em></li>
+          <li><strong>E) Parásitos:</strong> Viven a expensas de otro organismo (huésped) del que obtienen nutrientes, causándole daño. <em>Ej: tenia, pulgón.</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 3 -->
+    <div class="exam-question-block">
+      <div class="exam-q-header"><span class="exam-q-num">Pregunta 3</span></div>
+      <div class="exam-q-text">Definí y ejemplificá los siguientes tipos de reproducción asexual:</div>
+      <div class="subpoint-label">A) Propagación vegetativa</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">B) Bipartición</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">C) Esporulación</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">D) Gemación</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">E) Fragmentación</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" onclick="showFeedback(this, 'fb3')">✓ Corregir</button>
+      <div class="exam-feedback" id="fb3">
+        <div class="fb-title">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Propagación vegetativa:</strong> Una parte de la planta (raíz, tallo, hoja) da origen a un nuevo individuo idéntico. <em>Ej: estolones de la frutilla, papas.</em></li>
+          <li><strong>B) Bipartición:</strong> El organismo se divide en dos partes iguales, cada una origina un nuevo individuo. Típica de unicelulares. <em>Ej: bacterias, amebas.</em></li>
+          <li><strong>C) Esporulación:</strong> El organismo produce esporas que al germinar dan lugar a nuevos individuos. <em>Ej: hongos, helechos.</em></li>
+          <li><strong>D) Gemación:</strong> Se forma una yema en el cuerpo del progenitor que crece y se separa como nuevo individuo. <em>Ej: levaduras, hidras.</em></li>
+          <li><strong>E) Fragmentación:</strong> El organismo se divide en fragmentos y cada uno regenera un individuo completo. <em>Ej: planarias, estrellas de mar.</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 4 -->
+    <div class="exam-question-block">
+      <div class="exam-q-header"><span class="exam-q-num">Pregunta 4</span></div>
+      <div class="exam-q-text">Definí y ejemplificá los siguientes tipos de reproducción según el desarrollo del embrión:</div>
+      <div class="subpoint-label">A) Vivíparos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">B) Ovovivíparos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">C) Ovulíparos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label">D) Ovíparos</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" onclick="showFeedback(this, 'fb4')">✓ Corregir</button>
+      <div class="exam-feedback" id="fb4">
+        <div class="fb-title">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Vivíparos:</strong> El embrión se desarrolla dentro del cuerpo de la madre, que lo nutre a través de la placenta. Nace una cría ya formada. <em>Ej: humanos, perros, vacas.</em></li>
+          <li><strong>B) Ovovivíparos:</strong> El embrión se desarrolla dentro de un huevo que permanece en el cuerpo de la madre hasta la eclosión. No hay placenta; se nutre del propio huevo. <em>Ej: algunos tiburones, víboras.</em></li>
+          <li><strong>C) Ovulíparos:</strong> Liberan óvulos que son fecundados externamente por el macho, fuera del cuerpo de la madre. <em>Ej: la mayoría de los peces y anfibios.</em></li>
+          <li><strong>D) Ovíparos:</strong> Ponen huevos con cáscara fuera del cuerpo. El embrión se desarrolla dentro del huevo hasta la eclosión. <em>Ej: aves, reptiles, tortugas.</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 5 -->
+    <div class="exam-question-block">
+      <div class="exam-q-header"><span class="exam-q-num">Pregunta 5</span></div>
+      <div class="exam-q-text">Enumerá las características de los seres vivos.</div>
+      <textarea class="exam-textarea" style="min-height:160px;" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" onclick="showFeedback(this, 'fb5')">✓ Corregir</button>
+      <div class="exam-feedback" id="fb5">
+        <div class="fb-title">📌 Respuesta modelo</div>
+        Todos los seres vivos comparten estas características:
+        <ul>
+          <li>🔬 Están <strong>constituidos por células</strong> (uni o pluricelulares)</li>
+          <li>⚗️ Están formados por las <strong>mismas sustancias químicas</strong> (orgánicas e inorgánicas)</li>
+          <li>🍃 <strong>Obtienen materia y energía</strong> del ambiente (autótrofos o heterótrofos)</li>
+          <li>⚡ <strong>Responden a estímulos</strong> internos y externos (irritabilidad)</li>
+          <li>⚖️ <strong>Mantienen condiciones internas estables</strong> (homeostasis)</li>
+          <li>📈 <strong>Crecen y se desarrollan</strong></li>
+          <li>👶 Tienen <strong>capacidad de reproducción</strong> (sexual o asexual)</li>
+          <li>🌱 Cuentan con <strong>adaptaciones al ambiente</strong> y evolucionan</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== PAGE 4: EXAMEN ===== -->
+<div class="page" id="page-evaluacion">
+  <h1 class="page-title">📋 Examen</h1>
+  <p class="subtitle">ST. LUKE'S COLLEGE · Ciencias Naturales · Navarro, Mariana</p>
+
+  <div class="exam-container">
+    <div class="exam-intro">
+      ✏️ Practicá el examen real. Escribí tus respuestas y corregí con el botón de cada pregunta.
+    </div>
+
+    <!-- Q1 -->
+    <div class="exam-question-block" style="border-left-color: #f48fb1;">
+      <div class="exam-q-header"><span class="exam-q-num" style="background:#fce4ec;color:#c2185b;">Pregunta 1 · 1 punto</span></div>
+      <div class="exam-q-text">Enumerá las <u>características</u> de los seres vivos.</div>
+      <div class="subpoint-label" style="border-left-color:#f48fb1;">A.</div><textarea class="exam-textarea" style="min-height:50px;" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#f48fb1;">B.</div><textarea class="exam-textarea" style="min-height:50px;" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#f48fb1;">C.</div><textarea class="exam-textarea" style="min-height:50px;" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#f48fb1;">D.</div><textarea class="exam-textarea" style="min-height:50px;" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#f48fb1;">E.</div><textarea class="exam-textarea" style="min-height:50px;" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#f48fb1;">F.</div><textarea class="exam-textarea" style="min-height:50px;" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#f48fb1;">G.</div><textarea class="exam-textarea" style="min-height:50px;" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" style="background:#c2185b;" onclick="showFeedback(this,'ev1')">✓ Corregir</button>
+      <div class="exam-feedback" id="ev1" style="border-left-color:#f48fb1;background:#fce4ec22;">
+        <div class="fb-title" style="color:#c2185b;">📌 Respuesta modelo</div>
+        <ul>
+          <li>A. Constituidos por células</li>
+          <li>B. Mismas sustancias químicas (orgánicas e inorgánicas)</li>
+          <li>C. Obtienen materia y energía (autótrofos / heterótrofos)</li>
+          <li>D. Responden a estímulos — <strong>irritabilidad</strong></li>
+          <li>E. Mantienen condiciones internas estables — <strong>homeostasis</strong></li>
+          <li>F. Crecen y se desarrollan</li>
+          <li>G. Se reproducen (sexual / asexual)</li>
+          <li>H. Cuentan con adaptaciones al ambiente y evolucionan</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="exam-question-block" style="border-left-color:#ce93d8;">
+      <div class="exam-q-header"><span class="exam-q-num" style="background:#f3e5f5;color:#7b1fa2;">Pregunta 2 · 1 punto</span></div>
+      <div class="exam-q-text">Completá el siguiente cuadro de niveles de organización:</div>
+      <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:0.85rem;">
+        <thead><tr>
+          <th style="background:#f3e5f5;border:1.5px solid #ce93d8;padding:8px;text-align:center;font-size:0.75rem;letter-spacing:1px;">NIVEL DE ORGANIZACIÓN</th>
+          <th style="background:#f3e5f5;border:1.5px solid #ce93d8;padding:8px;text-align:center;font-size:0.75rem;letter-spacing:1px;">EJEMPLOS</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="border:1.5px solid #ce93d8;padding:6px 10px;"><input type="text" placeholder="completar..." style="width:100%;border:none;outline:none;font-family:inherit;font-size:0.85rem;background:transparent;"></td><td style="border:1.5px solid #ce93d8;padding:6px 10px;color:#444;">Lobo</td></tr>
+          <tr><td style="border:1.5px solid #ce93d8;padding:6px 10px;color:#444;">Nivel Tejidos</td><td style="border:1.5px solid #ce93d8;padding:6px 10px;"><input type="text" placeholder="completar..." style="width:100%;border:none;outline:none;font-family:inherit;font-size:0.85rem;background:transparent;"></td></tr>
+          <tr><td style="border:1.5px solid #ce93d8;padding:6px 10px;color:#444;">Nivel Órganos</td><td style="border:1.5px solid #ce93d8;padding:6px 10px;color:#444;">Corazón</td></tr>
+          <tr><td style="border:1.5px solid #ce93d8;padding:6px 10px;"><input type="text" placeholder="completar..." style="width:100%;border:none;outline:none;font-family:inherit;font-size:0.85rem;background:transparent;"></td><td style="border:1.5px solid #ce93d8;padding:6px 10px;color:#444;">Sistema Digestivo</td></tr>
+          <tr><td style="border:1.5px solid #ce93d8;padding:6px 10px;color:#444;">Comunidad</td><td style="border:1.5px solid #ce93d8;padding:6px 10px;"><input type="text" placeholder="completar..." style="width:100%;border:none;outline:none;font-family:inherit;font-size:0.85rem;background:transparent;"></td></tr>
+        </tbody>
+      </table>
+      <button class="exam-check-btn" style="background:#7b1fa2;" onclick="showFeedback(this,'ev2')">✓ Corregir</button>
+      <div class="exam-feedback" id="ev2" style="border-left-color:#ce93d8;">
+        <div class="fb-title" style="color:#7b1fa2;">📌 Respuesta modelo</div>
+        <ul>
+          <li>Lobo → <strong>Individuo / Organismo</strong></li>
+          <li>Nivel Tejidos → <strong>Músculo</strong></li>
+          <li>Sistema Digestivo → <strong>Sistema de órganos</strong></li>
+          <li>Comunidad → <strong>Bosque</strong> (u otro ecosistema)</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="exam-question-block" style="border-left-color:#90caf9;">
+      <div class="exam-q-header"><span class="exam-q-num" style="background:#e3f2fd;color:#1565c0;">Pregunta 3 · 1 punto</span></div>
+      <div class="exam-q-text">¿Cómo es la nutrición heterótrofa?</div>
+      <textarea class="exam-textarea" style="min-height:110px;" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" style="background:#1565c0;" onclick="showFeedback(this,'ev3')">✓ Corregir</button>
+      <div class="exam-feedback" id="ev3" style="border-left-color:#90caf9;">
+        <div class="fb-title" style="color:#1565c0;">📌 Respuesta modelo</div>
+        La nutrición heterótrofa es cuando un individuo <strong>no puede producir su propio alimento</strong>, por lo tanto se alimenta de otro ser vivo. Obtiene materia y energía consumiendo sustancias orgánicas producidas por otros organismos.
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="exam-question-block" style="border-left-color:#a5d6a7;">
+      <div class="exam-q-header"><span class="exam-q-num" style="background:#e8f5e9;color:#2e7d32;">Pregunta 4 · 2 puntos</span></div>
+      <div class="exam-q-text">Definí y ejemplificá las siguientes nutriciones heterótrofas:</div>
+      <div class="subpoint-label" style="border-left-color:#a5d6a7;">A) Holtróficos:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#a5d6a7;">B) Saprófitos:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" style="background:#2e7d32;" onclick="showFeedback(this,'ev4')">✓ Corregir</button>
+      <div class="exam-feedback" id="ev4" style="border-left-color:#a5d6a7;">
+        <div class="fb-title" style="color:#2e7d32;">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Holtróficos:</strong> Son aquellos que ingieren una parte o la totalidad de otro ser vivo. <em>Ej: humanos, leones.</em></li>
+          <li><strong>B) Saprófitos:</strong> Son los seres vivos que se alimentan de materia orgánica muerta a partir de sustancias inorgánicas. Cumplen un rol clave en la descomposición. <em>Ej: escarabajo, hongos.</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="exam-question-block" style="border-left-color:#ffcc80;">
+      <div class="exam-q-header"><span class="exam-q-num" style="background:#fff3e0;color:#e65100;">Pregunta 5 · 1 punto</span></div>
+      <div class="exam-q-text">Definí y ejemplificá las siguientes reproducciones asexuales:</div>
+      <div class="subpoint-label" style="border-left-color:#ffcc80;">A) Propagación vegetativa:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#ffcc80;">B) Gemación:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" style="background:#e65100;" onclick="showFeedback(this,'ev5')">✓ Corregir</button>
+      <div class="exam-feedback" id="ev5" style="border-left-color:#ffcc80;">
+        <div class="fb-title" style="color:#e65100;">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Propagación vegetativa:</strong> Una parte de la planta (raíz, tallo, hoja) da origen a un nuevo individuo idéntico. <em>Ej: estolones de la frutilla, papas.</em></li>
+          <li><strong>B) Gemación:</strong> Se forma una yema en el cuerpo del progenitor que crece y se separa como nuevo individuo. <em>Ej: levaduras, hidras.</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="exam-question-block" style="border-left-color:#80cbc4;">
+      <div class="exam-q-header"><span class="exam-q-num" style="background:#e0f2f1;color:#00695c;">Pregunta 6 · 2 puntos</span></div>
+      <div class="exam-q-text">Definí y ejemplificá los siguientes conceptos en un nivel de organización de la materia:</div>
+      <div class="subpoint-label" style="border-left-color:#80cbc4;">A) Ecosistema:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#80cbc4;">B) Moléculas:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" style="background:#00695c;" onclick="showFeedback(this,'ev6')">✓ Corregir</button>
+      <div class="exam-feedback" id="ev6" style="border-left-color:#80cbc4;">
+        <div class="fb-title" style="color:#00695c;">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Ecosistema:</strong> Es el resultado de la interacción de los seres vivos con el ambiente físico en que viven, cómo se influyen y se adaptan para sobrevivir. <em>Ej: selva amazónica, un lago.</em></li>
+          <li><strong>B) Moléculas:</strong> Son el resultado de enlazar distintos átomos. Presentan distintos grados de complejidad. <em>Ej: agua (H₂O), glucosa.</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="exam-question-block" style="border-left-color:#ef9a9a;">
+      <div class="exam-q-header"><span class="exam-q-num" style="background:#ffebee;color:#c62828;">Pregunta 7 · 2 puntos</span></div>
+      <div class="exam-q-text">Definí y ejemplificá las siguientes reproducciones sexuales:</div>
+      <div class="subpoint-label" style="border-left-color:#ef9a9a;">A) Vivíparos:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <div class="subpoint-label" style="border-left-color:#ef9a9a;">B) Ovulíparos:</div>
+      <textarea class="exam-textarea" placeholder="Tu respuesta..."></textarea>
+      <button class="exam-check-btn" style="background:#c62828;" onclick="showFeedback(this,'ev7')">✓ Corregir</button>
+      <div class="exam-feedback" id="ev7" style="border-left-color:#ef9a9a;">
+        <div class="fb-title" style="color:#c62828;">📌 Respuesta modelo</div>
+        <ul>
+          <li><strong>A) Vivíparos:</strong> Fecundación interna. El macho introduce los espermatozoides dentro del óvulo de la hembra. Los embriones se desarrollan dentro de la hembra, que luego pare a la cría. <em>Ej: mayoría de los mamíferos.</em></li>
+          <li><strong>B) Ovulíparos:</strong> Fecundación externa. La hembra desparrama los óvulos en el ambiente y el macho desparrama los espermatozoides encima, formando un huevo. <em>Ej: algunos peces.</em></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== PAGE 5: REPRODUCCIÓN ASEXUAL ===== -->
+<div class="page" id="page-rasexual">
+  <div class="yt-label">📺 Material de estudio</div>
+  <div class="yt-section">
+    <a class="yt-btn" href="https://www.youtube.com/watch?v=Qz1ZDoAfnRk" target="_blank">▶ Reproducción Asexual</a>
+  </div>
+  <h1 class="page-title">🌱 Reproducción Asexual</h1>
+  <p class="subtitle">Un solo progenitor · Descendencia idéntica · Sin gametos</p>
+  <div class="mm-wrap">
+    <div class="mm-central" style="background:linear-gradient(135deg,#e8eaf6,#c5cae9);color:#1a237e;border:3px solid #9fa8da;">
+      Reproducción<br>Asexual
+    </div>
+    <div class="mm-conn"></div>
+    <div class="mm-grid">
+
+      <div class="mm-card" style="background:#f3f4fc;border:1px solid #c5cae9;color:#1a237e;">
+        <div class="mm-icon">🌿</div>
+        <div class="mm-name" style="color:#3949ab;">Propagación Vegetativa</div>
+        <div class="mm-desc">Reproducción asexual en <strong>plantas</strong>. Se desprenden conjuntos de células o estructuras del organismo paterno, o un organismo se divide en dos dando lugar a dos plantas nuevas.</div>
+        <div class="mm-example">Ej: papa, batata, malvón, frutilla</div>
+        <span class="mm-key" style="background:#e8eaf6;color:#3949ab;">Solo en plantas</span>
+      </div>
+
+      <div class="mm-card" style="background:#f3f4fc;border:1px solid #c5cae9;color:#1a237e;">
+        <div class="mm-icon">✂️</div>
+        <div class="mm-name" style="color:#3949ab;">Fragmentación</div>
+        <div class="mm-desc">Separación en porciones de un individuo. Cada porción <strong>regenera la parte faltante</strong> y da lugar a un nuevo individuo completo.</div>
+        <div class="mm-example">Ej: planaria, estrella de mar</div>
+        <span class="mm-key" style="background:#e8eaf6;color:#3949ab;">Regeneración total</span>
+      </div>
+
+      <div class="mm-card" style="background:#f3f4fc;border:1px solid #c5cae9;color:#1a237e;">
+        <div class="mm-icon">🔬</div>
+        <div class="mm-name" style="color:#3949ab;">Bipartición</div>
+        <div class="mm-desc">Ocurre en organismos <strong>unicelulares</strong>. La célula se divide en <strong>dos nuevos individuos idénticos</strong> entre sí.</div>
+        <div class="mm-example">Ej: algas unicelulares, bacterias</div>
+        <span class="mm-key" style="background:#e8eaf6;color:#3949ab;">Unicelulares</span>
+      </div>
+
+      <div class="mm-card" style="background:#f3f4fc;border:1px solid #c5cae9;color:#1a237e;">
+        <div class="mm-icon">🌱</div>
+        <div class="mm-name" style="color:#3949ab;">Gemación</div>
+        <div class="mm-desc">Se produce un nuevo individuo a partir de <strong>yemas</strong>. Se desarrolla hasta que se separa del progenitor comenzando su vida como nuevo ser.</div>
+        <div class="mm-example">Ej: levaduras, hidras, anémonas, ascidias</div>
+        <span class="mm-key" style="background:#e8eaf6;color:#3949ab;">Yemas / brotes</span>
+      </div>
+
+      <div class="mm-card" style="background:#f3f4fc;border:1px solid #c5cae9;color:#1a237e;">
+        <div class="mm-icon">🍄</div>
+        <div class="mm-name" style="color:#3949ab;">Esporulación</div>
+        <div class="mm-desc">Reproducción por medio de <strong>esporas</strong>, células que por sí mismas pueden generar un nuevo individuo.</div>
+        <div class="mm-example">Ej: hongos, musgos, ciertas algas, helechos</div>
+        <span class="mm-key" style="background:#e8eaf6;color:#3949ab;">Esporas</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 6: REPRODUCCIÓN SEXUAL ===== -->
+<div class="page" id="page-rsexual">
+  <div class="yt-label">📺 Material de estudio</div>
+  <div class="yt-section">
+    <a class="yt-btn" href="https://www.youtube.com/watch?v=UcGKVBYM5d0" target="_blank">▶ Reproducción Sexual</a>
+    <a class="yt-btn" href="https://www.youtube.com/watch?v=O-OlfFBlM7k" target="_blank">▶ Ovulíparos</a>
+  </div>
+  <h1 class="page-title">❤️ Reproducción Sexual</h1>
+  <p class="subtitle">Dos progenitores · Gametos · Intercambio de material hereditario</p>
+  <div class="mm-wrap">
+    <div class="mm-central" style="background:linear-gradient(135deg,#fbe9e7,#ffccbc);color:#7f2000;border:3px solid #ffab91;">
+      Reproducción<br>Sexual
+    </div>
+    <div class="mm-conn" style="background:#ffab91;"></div>
+
+    <!-- Conceptos clave -->
+    <div class="mm-section" style="max-width:960px;">
+      <div style="text-align:center;margin-bottom:8px;">
+        <span class="mm-section-label" style="background:#fbe9e7;color:#bf360c;border:1px solid #ffab91;">🔑 Conceptos clave</span>
+      </div>
+      <div class="mm-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="mm-card" style="background:#fff8f6;border:1px solid #ffccbc;color:#7f2000;">
+          <div class="mm-icon">🧬</div>
+          <div class="mm-name" style="color:#bf360c;">Gametos</div>
+          <div class="mm-desc">Células sexuales especializadas. <strong>Óvulos</strong> (hembras) y <strong>espermatozoides / granos de polen</strong> (machos). Tienen la mitad de la info hereditaria.</div>
+        </div>
+        <div class="mm-card" style="background:#fff8f6;border:1px solid #ffccbc;color:#7f2000;">
+          <div class="mm-icon">⚡</div>
+          <div class="mm-name" style="color:#bf360c;">Fecundación</div>
+          <div class="mm-desc">Unión de un espermatozoide y un óvulo. La información de ambos se junta y origina un <strong>huevo o cigoto</strong> que da lugar a un embrión.</div>
+        </div>
+        <div class="mm-card" style="background:#fff8f6;border:1px solid #ffccbc;color:#7f2000;">
+          <div class="mm-icon">🥚</div>
+          <div class="mm-name" style="color:#bf360c;">Cigoto / Huevo</div>
+          <div class="mm-desc">Célula resultante de la fecundación. Por lo general comienza el desarrollo del nuevo individuo a partir de él.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mm-arrow">▼</div>
+
+    <!-- 4 grupos animales -->
+    <div class="mm-section">
+      <div style="text-align:center;margin-bottom:8px;">
+        <span class="mm-section-label" style="background:#fbe9e7;color:#bf360c;border:1px solid #ffab91;">🐾 4 grupos según su reproducción</span>
+      </div>
+      <div class="mm-grid">
+
+        <div class="mm-card" style="background:#fff8f6;border:1px solid #ffccbc;color:#7f2000;">
+          <div class="mm-icon">🐟</div>
+          <div class="mm-name" style="color:#bf360c;">Ovulíparos</div>
+          <div class="mm-desc">Las hembras depositan óvulos en el ambiente y los machos desparraman espermatozoides sobre ellos para fecundarlos. Los huevos son <strong>blandos</strong> y necesitan lugares húmedos.</div>
+          <div class="mm-key" style="background:#fbe9e7;color:#bf360c;">Fecundación externa</div>
+          <div class="mm-example">Ej: peces óseos, anfibios</div>
+        </div>
+
+        <div class="mm-card" style="background:#fff8f6;border:1px solid #ffccbc;color:#7f2000;">
+          <div class="mm-icon">🐢</div>
+          <div class="mm-name" style="color:#bf360c;">Ovíparos</div>
+          <div class="mm-desc">El macho introduce espermatozoides dentro de la hembra (<strong>fecundación interna</strong>). Luego deposita <strong>huevos con cáscara dura</strong> protectora del embrión.</div>
+          <div class="mm-key" style="background:#fbe9e7;color:#bf360c;">Fec. interna · huevo c/ cáscara</div>
+          <div class="mm-example">Ej: reptiles, aves, ornitorrinco, equidna</div>
+        </div>
+
+        <div class="mm-card" style="background:#fff8f6;border:1px solid #ffccbc;color:#7f2000;">
+          <div class="mm-icon">🦈</div>
+          <div class="mm-name" style="color:#bf360c;">Ovovivíparos</div>
+          <div class="mm-desc">Fecundación interna. El embrión queda encerrado en un huevo <strong>dentro del cuerpo de la madre</strong>, sin intercambio de sustancias. Nace cuando el huevo se rompe.</div>
+          <div class="mm-key" style="background:#fbe9e7;color:#bf360c;">Fec. interna · huevo interno</div>
+          <div class="mm-example">Ej: algunos tiburones, serpientes</div>
+        </div>
+
+        <div class="mm-card" style="background:#fff8f6;border:1px solid #ffccbc;color:#7f2000;">
+          <div class="mm-icon">🐘</div>
+          <div class="mm-name" style="color:#bf360c;">Vivíparos</div>
+          <div class="mm-desc">Fecundación interna. La cría se desarrolla dentro del cuerpo de la madre en <strong>íntimo contacto</strong>, intercambiando sustancias con ella.</div>
+          <div class="mm-key" style="background:#fbe9e7;color:#bf360c;">Fec. interna · desarrollo interno</div>
+          <div class="mm-example">Ej: mayoría de los mamíferos</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PAGE 7: INTERCAMBIO DE MATERIA Y ENERGÍA ===== -->
+<div class="page" id="page-materia">
+  <h1 class="page-title">⚡ Intercambio de Materia y Energía</h1>
+  <p class="subtitle">Nutrición · Autótrofos · Heterótrofos</p>
+  <div class="mm-wrap">
+    <div class="mm-central" style="background:linear-gradient(135deg,#e0f7fa,#b2ebf2);color:#004d40;border:3px solid #80deea;">
+      Intercambio<br>Materia y<br>Energía
+    </div>
+    <div class="mm-conn" style="background:#80deea;"></div>
+
+    <!-- Nutrición -->
+    <div class="mm-section">
+      <div style="text-align:center;margin-bottom:8px;">
+        <span class="mm-section-label" style="background:#e0f7fa;color:#00695c;border:1px solid #80deea;">🔄 Nutrición — 4 pasos</span>
+      </div>
+      <div class="mm-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="mm-card" style="background:#f0fafa;border:1px solid #80deea;color:#004d40;">
+          <div class="mm-icon">1️⃣</div>
+          <div class="mm-name" style="color:#00695c;">Obtención</div>
+          <div class="mm-desc">Obtención de nutrientes sencillos (luz, agua, sales, gases) o ingestión de alimentos y obtención de sus nutrientes.</div>
+        </div>
+        <div class="mm-card" style="background:#f0fafa;border:1px solid #80deea;color:#004d40;">
+          <div class="mm-icon">2️⃣</div>
+          <div class="mm-name" style="color:#00695c;">Distribución</div>
+          <div class="mm-desc">Distribución de nutrientes a todas las células (excepto en unicelulares y pluricelulares sencillos).</div>
+        </div>
+        <div class="mm-card" style="background:#f0fafa;border:1px solid #80deea;color:#004d40;">
+          <div class="mm-icon">3️⃣</div>
+          <div class="mm-name" style="color:#00695c;">Aprovechamiento</div>
+          <div class="mm-desc">Uso de los nutrientes para obtención de energía, crecimiento y reparación de tejidos.</div>
+        </div>
+        <div class="mm-card" style="background:#f0fafa;border:1px solid #80deea;color:#004d40;">
+          <div class="mm-icon">4️⃣</div>
+          <div class="mm-name" style="color:#00695c;">Eliminación</div>
+          <div class="mm-desc">Eliminación de sustancias de desecho del metabolismo o funcionamiento de las células.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mm-arrow">▼</div>
+
+    <!-- Autótrofos vs Heterótrofos -->
+    <div class="mm-section">
+      <div style="text-align:center;margin-bottom:8px;">
+        <span class="mm-section-label" style="background:#e0f7fa;color:#00695c;border:1px solid #80deea;">🌿 Tipos de Nutrición</span>
+      </div>
+      <div class="mm-grid" style="grid-template-columns:1fr 1fr;">
+
+        <div class="mm-card" style="background:#f1f8e9;border:1px solid #aed581;color:#1b5e20;">
+          <div class="mm-icon">☀️</div>
+          <div class="mm-name" style="color:#33691e;">Autótrofos</div>
+          <div class="mm-desc">Elaboran su propio alimento a partir de materiales simples del ambiente. Usan <strong>fotosíntesis</strong> (energía solar + CO₂ + agua → glucosa + O₂) o <strong>quimiosíntesis</strong>.</div>
+          <div class="mm-example">Ej: plantas, algas unicelulares, ciertas bacterias, diatomeas</div>
+          <span class="mm-key" style="background:#dcedc8;color:#33691e;">Productores</span>
+        </div>
+
+        <div class="mm-card" style="background:#fff8e1;border:1px solid #ffe082;color:#5d4000;">
+          <div class="mm-icon">🍖</div>
+          <div class="mm-name" style="color:#f57f17;">Heterótrofos</div>
+          <div class="mm-desc">Deben obtener su alimento de <strong>otros seres vivos</strong>. No pueden fabricar su propio alimento. Incluye distintos tipos según cómo obtienen el alimento.</div>
+          <div class="mm-example">Ej: animales, hongos, mayoría de protozoos</div>
+          <span class="mm-key" style="background:#fff3cd;color:#f57f17;">Consumidores</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="mm-arrow">▼</div>
+
+    <!-- Tipos de heterótrofos -->
+    <div class="mm-section">
+      <div style="text-align:center;margin-bottom:8px;">
+        <span class="mm-section-label" style="background:#fff8e1;color:#f57f17;border:1px solid #ffe082;">🍽️ Tipos de Heterótrofos</span>
+      </div>
+      <div class="mm-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+
+        <div class="mm-card" style="background:#fffde7;border:1px solid #fff176;color:#5d4000;">
+          <div class="mm-icon">🦁</div>
+          <div class="mm-name" style="color:#f9a825;">Holtróficos</div>
+          <div class="mm-desc">Ingieren una parte o la totalidad de otro ser vivo (ingestión). Digieren internamente el alimento.</div>
+          <div class="mm-example">Ej: humanos, leones, la mayoría de los animales</div>
+        </div>
+
+        <div class="mm-card" style="background:#fffde7;border:1px solid #fff176;color:#5d4000;">
+          <div class="mm-icon">🍂</div>
+          <div class="mm-name" style="color:#f9a825;">Saprófitos</div>
+          <div class="mm-desc">Se alimentan de <strong>materia orgánica muerta o en descomposición</strong>, absorbiéndola directamente. Son descomponedores clave.</div>
+          <div class="mm-example">Ej: hongos, algunas bacterias, escarabajo</div>
+        </div>
+
+        <div class="mm-card" style="background:#fffde7;border:1px solid #fff176;color:#5d4000;">
+          <div class="mm-icon">🐛</div>
+          <div class="mm-name" style="color:#f9a825;">Parásitos</div>
+          <div class="mm-desc">Viven a expensas de otro organismo (<strong>huésped</strong>), del que obtienen nutrientes causándole daño. Pueden ser ectoparásitos o endoparásitos.</div>
+          <div class="mm-example">Ej: tenia, pulgón, garrapata</div>
+        </div>
+
+        <div class="mm-card" style="background:#fffde7;border:1px solid #fff176;color:#5d4000;">
+          <div class="mm-icon">🌿</div>
+          <div class="mm-name" style="color:#f9a825;">Herbívoros</div>
+          <div class="mm-desc">Se alimentan de <strong>plantas o algas</strong>. Son animales que consumen exclusivamente o principalmente material vegetal.</div>
+          <div class="mm-example">Ej: vaca, conejo, insectos xilófagos</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.querySelector('.tab-btn.' + name).classList.add('active');
+  }
+
+  function showFeedback(btn, id) {
+    const fb = document.getElementById(id);
+    if (fb.classList.contains('visible')) {
+      fb.classList.remove('visible');
+      btn.textContent = '✓ Corregir';
+    } else {
+      fb.classList.add('visible');
+      btn.textContent = '✕ Ocultar';
+    }
+  }
+</script>
+</body>
+</html>
